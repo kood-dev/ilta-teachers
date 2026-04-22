@@ -35,7 +35,7 @@
 
 ### 2. Claude Cowork
 
-[Releases](https://github.com/REPLACE_ME/ilta-teachers/releases) 에서 최신 `.plugin` 파일을 다운로드하고 Cowork에 드롭하면 설치됩니다. 동작은 Claude Code와 동일.
+[Releases](https://github.com/<YOUR-GITHUB-USERNAME>/ilta-teachers/releases) 에서 최신 `.plugin` 파일을 다운로드하고 Cowork에 드롭하면 설치됩니다. 동작은 Claude Code와 동일.
 
 ### 3. Claude.ai (Pro / Team)
 
@@ -54,7 +54,7 @@
 **빠른 설치 (전역 CLI):**
 
 ```bash
-curl -sL https://raw.githubusercontent.com/REPLACE_ME/ilta-teachers/main/integrations/agents-md/install.sh | bash
+curl -sL https://raw.githubusercontent.com/<YOUR-GITHUB-USERNAME>/ilta-teachers/main/integrations/agents-md/install.sh | bash
 ```
 
 그 다음:

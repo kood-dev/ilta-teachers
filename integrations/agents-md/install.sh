@@ -11,7 +11,7 @@
 
 set -euo pipefail
 
-REPO_URL="${ILTA_TEACHERS_REPO_URL:-https://github.com/REPLACE_ME/ilta-teachers.git}"
+REPO_URL="${ILTA_TEACHERS_REPO_URL:-https://github.com/<YOUR-GITHUB-USERNAME>/ilta-teachers.git}"
 INSTALL_DIR="$HOME/.ilta-teachers"
 BIN_DIR="$HOME/.local/bin"
 LINK="$BIN_DIR/teacher"
