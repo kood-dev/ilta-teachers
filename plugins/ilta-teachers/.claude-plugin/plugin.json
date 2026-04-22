@@ -1,0 +1,9 @@
+{
+  "name": "ilta-teachers",
+  "version": "0.1.0",
+  "description": "한국 일타강사 페르소나 팩. /teacher 명령으로 강사를 선택하면 세션이 바뀌어도 해당 강사의 말투와 교수법으로 답변합니다.",
+  "author": {
+    "name": "Koo"
+  },
+  "keywords": ["persona", "teacher", "learning", "korean", "spring", "java"]
+}

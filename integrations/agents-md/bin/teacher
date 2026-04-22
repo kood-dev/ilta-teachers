@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+# teacher — CLI for switching ilta-teachers personas for AGENTS.md-compatible tools
+# (OpenAI Codex CLI, Google Antigravity, etc.)
+#
+# Usage:
+#   teacher list
+#   teacher status
+#   teacher <slug>       (e.g., teacher kim-younghan)
+#   teacher off
+#
+# The script writes AGENTS.md globally for each detected tool config directory.
+
+set -euo pipefail
+
+# Resolve repo root (the directory containing this script's parent's parent).
+# If the script is symlinked, resolve the real path first.
+SCRIPT_PATH="$(readlink -f "$0" 2>/dev/null || python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$0")"
+SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_PATH")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
+TEACHERS_DIR="$REPO_ROOT/integrations/agents-md/teachers"
+STATE_DIR="$HOME/.ilta-teachers"
+STATE_FILE="$STATE_DIR/current"
+
+# Target locations where AGENTS.md will be written.
+TARGETS=(
+  "$HOME/.codex/AGENTS.md"
+  "$HOME/.antigravity/AGENTS.md"
+)
+
+die()  { echo "error: $*" >&2; exit 1; }
+info() { echo "[teacher] $*"; }
+
+ensure_state_dir() {
+  mkdir -p "$STATE_DIR"
+}
+
+list_teachers() {
+  [ -d "$TEACHERS_DIR" ] || die "teachers directory not found: $TEACHERS_DIR"
+  echo "Available teachers:"
+  for f in "$TEACHERS_DIR"/*.md; do
+    [ -e "$f" ] || continue
+    slug="$(basename "$f" .md)"
+    # First non-empty, non-header line summary
+    summary="$(awk '
+      /^#/ { next }
+      /^>/ { next }
+      /^---$/ { next }
+      /^$/ { next }
+      { gsub(/\*\*/, ""); print; exit }
+    ' "$f")"
+    printf "  - %-20s %s\n" "$slug" "${summary:0:80}"
+  done
+}
+
+current_teacher() {
+  [ -s "$STATE_FILE" ] && tr -d '[:space:]' < "$STATE_FILE"
+}
+
+write_to_targets() {
+  local src="$1"
+  local any_written=0
+  for target in "${TARGETS[@]}"; do
+    local target_dir
+    target_dir="$(dirname "$target")"
+    # Only write if the parent config directory already exists (the tool is set up).
+    if [ -d "$target_dir" ]; then
+      cp "$src" "$target"
+      info "wrote $target"
+      any_written=1
+    fi
+  done
+  if [ "$any_written" -eq 0 ]; then
+    info "no tool config directories found yet ($(printf '%s ' "${TARGETS[@]/%\/AGENTS.md/}"))"
+    info "create one (e.g., mkdir -p ~/.codex) or copy the teacher file into your project as AGENTS.md"
+  fi
+}
+
+clear_targets() {
+  for target in "${TARGETS[@]}"; do
+    if [ -f "$target" ]; then
+      rm -f "$target"
+      info "removed $target"
+    fi
+  done
+}
+
+case "${1:-status}" in
+  list)
+    list_teachers
+    ;;
+  status)
+    cur="$(current_teacher || true)"
+    if [ -n "$cur" ]; then
+      echo "Current teacher: $cur"
+    else
+      echo "No teacher selected."
+      echo "Run: teacher list   # see options"
+      echo "     teacher <slug> # select one"
+    fi
+    ;;
+  off)
+    ensure_state_dir
+    : > "$STATE_FILE"
+    clear_targets
+    info "teacher persona cleared"
+    ;;
+  *)
+    slug="$1"
+    src="$TEACHERS_DIR/${slug}.md"
+    [ -f "$src" ] || die "unknown teacher: $slug (try: teacher list)"
+    ensure_state_dir
+    printf '%s' "$slug" > "$STATE_FILE"
+    write_to_targets "$src"
+    info "teacher set to: $slug"
+    ;;
+esac

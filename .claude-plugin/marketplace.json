@@ -1,0 +1,21 @@
+{
+  "name": "ilta-teachers",
+  "owner": {
+    "name": "Koo",
+    "email": "kood.d2v@gmail.com"
+  },
+  "metadata": {
+    "description": "한국 일타강사 페르소나 팩. Claude Code, Cowork, Claude.ai, Codex, Antigravity 모두 지원.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "ilta-teachers",
+      "source": "./plugins/ilta-teachers",
+      "description": "강사를 한 번 선택하면 세션이 바뀌어도 그 강사의 말투와 교수법으로 답변합니다. 김영한(Spring/JPA), 박재성(TDD/OOP) 포함.",
+      "version": "0.1.0",
+      "category": "learning",
+      "tags": ["persona", "teacher", "korean", "spring", "java", "jpa", "tdd"]
+    }
+  ]
+}
